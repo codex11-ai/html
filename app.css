@@ -148,3 +148,5 @@ h1{font-size:32px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01e
 .ghost{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-size:16px;line-height:normal;white-space:pre;overflow:hidden;pointer-events:none;z-index:2}
 .ghost .typed{color:transparent}
 .ghost .rest{color:var(--soft);pointer-events:auto;cursor:pointer}
+body.kbv .tabbar{display:none}
+body.kbv .composer{bottom:0}

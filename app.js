@@ -414,6 +414,9 @@ document.addEventListener("click",e=>{
 });
 const on=(sel,ev,fn)=>{const el=$(sel);if(el)el.addEventListener(ev,fn);};
 const isText=el=>!!el&&el.matches&&el.matches("input,textarea");
+/* Keyboard open (visual viewport shrinks, not pinch zoom): keep the tab bar under the keyboard */
+function kbCheck(){const v=window.visualViewport;if(!v)return;const open=v.scale<1.05&&window.innerHeight-v.height>120;document.body.classList.toggle("kbv",open);}
+if(window.visualViewport){visualViewport.addEventListener("resize",kbCheck);visualViewport.addEventListener("scroll",kbCheck);}
 document.addEventListener("focusin",e=>{if(isText(e.target))document.body.classList.add("kb");});
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(!isText(document.activeElement))document.body.classList.remove("kb");},50);});
 on("#bd","click",closeSheet);
