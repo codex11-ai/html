@@ -34,6 +34,8 @@ function paintIcons(root){(root||document).querySelectorAll("[data-i]").forEach(
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
+/* The app scrolls inside .app, never the document: nothing slides under the browser bars */
+const SC=document.querySelector(".app");
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
 const fold=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -231,14 +233,14 @@ function renderCard(){
 }
 function onScroll(){
  if(PAGE==="drug"&&S.drug){
-  const st=$("#cardSticky"),y=window.scrollY;st.classList.toggle("shadow",y>4);
+  const st=$("#cardSticky"),y=SC.scrollTop;st.classList.toggle("shadow",y>4);
   let cur="s43";for(const [id] of TABS){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<st.offsetHeight+60)cur=id;}
   document.querySelectorAll("#cardTabs .chip").forEach(c=>c.classList.toggle("on",c.dataset.jump===cur));
  }
  if(PAGE==="spc"&&S.drug&&!S.jumping){
-  const st=$("#spcSticky");st.classList.toggle("shadow",window.scrollY>4);
+  const st=$("#spcSticky");st.classList.toggle("shadow",SC.scrollTop>4);
   let cur=CH[0][0];for(const [n] of CH){const el=document.getElementById("ch-"+n);if(el&&el.getBoundingClientRect().top<st.offsetHeight+80)cur=n;}
-  if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-4)cur=CH[CH.length-1][0];
+  if((SC.clientHeight+SC.scrollTop)>=SC.scrollHeight-4)cur=CH[CH.length-1][0];
   setRail(cur);
  }
 }
@@ -294,8 +296,8 @@ function renderSpc(){
 function setRail(n){document.querySelectorAll("#rail button").forEach(b=>{const on=b.dataset.rail===n;if(on&&!b.classList.contains("on")){const r=b.parentElement;r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:"smooth"});}b.classList.toggle("on",on);});}
 function jumpChap(n,smooth){
  const el=document.getElementById("ch-"+n);if(!el)return;S.jumping=true;setRail(n);
- const y=el.getBoundingClientRect().top+window.scrollY-$("#spcSticky").offsetHeight-8;
- window.scrollTo({top:y,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto"});
+ const y=el.getBoundingClientRect().top+SC.scrollTop-$("#spcSticky").offsetHeight-8;
+ SC.scrollTo({top:y,behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto"});
  clearTimeout(S.jt);S.jt=setTimeout(()=>{S.jumping=false;},700);
 }
 function chapText(d,n){
@@ -371,7 +373,7 @@ function renderChat(){
  const m=$("#msgs");
  if(!CHAT.length){m.innerHTML=`<div style="padding-top:24px" class="stack"><div><h1 style="font-size:26px">Na co se chcete zeptat?</h1><p class="sub">Odpovídám z karet Codex11 a SPC SÚKL.</p></div><div class="chips">${SUGGEST.map(s=>`<button class="chip" data-ask="${esc(s)}" data-ev="assistant_suggestion_tap">${esc(s)}</button>`).join("")}</div></div>`;return;}
  m.innerHTML=CHAT.map(x=>x.me?`<div class="bub me">${esc(x.text)}</div>`:`<div class="bub ai">${esc(x.text)}</div>${(x.blocks||[]).map(b=>`<div class="blk${b.danger?" danger":""}"><b>${esc(b.title)}</b>${b.lines.map(l=>`<div class="l">${esc(l)}</div>`).join("")}${b.drug?`<button class="more" data-drug="${esc(b.drug)}" ${b.chap?`data-open-chap="${b.chap}"`:""} data-ev="assistant_block_open">${b.chap?"Otevřít SPC "+b.chap:"Otevřít kartu"} ${ic("chev")}</button>`:""}</div>`).join("")}`).join("")+(S.thinking?`<div class="bub ai" style="color:var(--mute)">Hledám…</div>`:"");
- requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
+ requestAnimationFrame(()=>SC.scrollTo(0,SC.scrollHeight));
 }
 async function ask(q){
  q=q.trim();if(!q||S.thinking)return;CHAT.push({me:true,text:q});S.thinking=true;renderChat();$("#ain").value="";$("#asend").disabled=true;
@@ -400,8 +402,8 @@ document.addEventListener("click",e=>{
  if(b.dataset.chap){S.jumpTo=b.dataset.chap;if(PAGE==="docs"){location.replace(pageUrl("spc"));return;}go("spc");return;}
  if(b.dataset.rail){jumpChap(b.dataset.rail,true);return;}
  if(b.dataset.go){go(b.dataset.go);return;}
- if(b.dataset.jump){const el=document.getElementById(b.dataset.jump);if(el)window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-$("#cardSticky").offsetHeight-10,behavior:"smooth"});return;}
- if(b.dataset.filter){S.filter=b.dataset.filter;const y=window.scrollY;renderSpc();window.scrollTo(0,y);return;}
+ if(b.dataset.jump){const el=document.getElementById(b.dataset.jump);if(el)SC.scrollTo({top:el.getBoundingClientRect().top+SC.scrollTop-$("#cardSticky").offsetHeight-10,behavior:"smooth"});return;}
+ if(b.dataset.filter){S.filter=b.dataset.filter;const y=SC.scrollTop;renderSpc();SC.scrollTo(0,y);return;}
  if(b.dataset.tab){if(b.dataset.tab!==S.tab||PAGE!=="home")location.href=TABURL[b.dataset.tab]||"home.html";return;}
  if(b.dataset.ask){ask(b.dataset.ask);return;}
  if(b.id==="btnPatient"){openSheet();return;}
@@ -434,7 +436,7 @@ on("#q","pointerdown",e=>{if($("#qrest").textContent&&document.activeElement===$
 on("#tq","input",renderDocs);
 on("#ain","input",()=>{const t=$("#ain");$("#asend").disabled=!t.value.trim();t.style.height="auto";t.style.height=Math.min(140,t.scrollHeight)+"px";});
 on("#ain","keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("#ain").value);}});
-window.addEventListener("scroll",onScroll,{passive:true});
+SC.addEventListener("scroll",onScroll,{passive:true});
 (()=>{let y0=null;const sh=$("#sheet");sh.addEventListener("touchstart",e=>{y0=e.touches[0].clientY;},{passive:true});sh.addEventListener("touchend",e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>70&&sh.querySelector(".body").scrollTop<=0)closeSheet();y0=null;},{passive:true});})();
 paintIcons();
 
