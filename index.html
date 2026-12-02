@@ -36,7 +36,6 @@ body{margin:0;background:var(--stage);font-family:var(--font)}
 }
 </style>
 
-<iframe class="full" id="fullApp" title="Codex11 Kardio"></iframe>
 <main class="stage" aria-label="Prototyp Codex11 Kardio">
   <div class="phone" id="phone">
     <div class="screen">
@@ -56,12 +55,13 @@ body{margin:0;background:var(--stage);font-family:var(--font)}
 </main>
 
 <script>
-/* One app instance only: the visible iframe gets the app, so the database loads once. */
+/* Phones and tablets open the app itself (no iframe), so the keyboard behaves natively. Desktop gets the phone frame. */
 const wide=matchMedia("(min-width:600px) and (min-height:600px)");
+const touch=matchMedia("(hover:none) and (pointer:coarse)");
+if(!wide.matches||touch.matches)location.replace("home.html");
 function mount(){
-  const use=wide.matches?"frameApp":"fullApp",other=wide.matches?"fullApp":"frameApp";
-  const f=document.getElementById(use);if(!f.getAttribute("src"))f.setAttribute("src","home.html");
-  document.getElementById(other).removeAttribute("src");
+  if(!wide.matches){location.replace("home.html");return;}
+  const f=document.getElementById("frameApp");if(!f.getAttribute("src"))f.setAttribute("src","home.html");
   fit();
 }
 /* Scale the phone down on short screens so the whole device stays visible. */
