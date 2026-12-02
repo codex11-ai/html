@@ -21,7 +21,7 @@
       <h1>Najděte lék</h1>
       <p class="sub">Kdy nepodávat, s čím nekombinovat, dávkování a co říct pacientovi.</p>
     </div>
-    <label class="search"><span data-i="search" style="color:var(--soft)"></span><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Název, látka nebo ATC kód" aria-label="Hledat lék" enterkeyhint="search"><button id="qx" type="button" data-ev="search_clear" aria-label="Smazat" hidden><span data-i="x" style="color:var(--soft)"></span></button></label>
+    <label class="search"><span data-i="search" style="color:var(--soft)"></span><span class="qwrap"><span class="ghost" id="qghost" aria-hidden="true"><span class="typed" id="qtyped"></span><span class="rest" id="qrest" data-ev="search_suggestion_accept"></span></span><input id="q" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Název, látka nebo ATC kód" aria-label="Hledat lék" enterkeyhint="search"></span><button id="qx" type="button" data-ev="search_clear" aria-label="Smazat" hidden><span data-i="x" style="color:var(--soft)"></span></button></label>
     <div class="hint" id="qinfo" hidden></div>
     <div class="list" id="results" hidden></div>
     <div id="homeIdle" class="stack">

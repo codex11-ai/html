@@ -152,8 +152,40 @@ function resultRow(p,ev,badges){
  return `<button class="row" data-drug="${esc(p.id)}" data-ev="${ev}"><span class="grow"><span class="t" style="display:block">${esc(prodName(p))}</span><span class="s" style="display:block">${esc(p.form)}${p.substance?" · "+esc(p.substance):""}${p.atc?" · "+esc(p.atc):""}</span>${b}</span><span class="chev">${ic("chev")}</span></button>`;
 }
 let qTimer=null;
+/* ---------- inline autocompletion: best drug name, substance or ATC code for the typed prefix ---------- */
+let TERMS=null;
+function buildTerms(){
+ const m=new Map();
+ const add=(t,w)=>{t=(t||"").trim();if(t.length<3)return;const k=fold(t);const c=m.get(k);if(c)c.w+=w;else m.set(k,{t,k,w});};
+ for(const p of PRODUCTS){
+  const w=(hasCard(p.id)?50:1)+(p.supplied?1:0);
+  add(pretty(p.name.split(/[\s\/]/)[0]),w);
+  const inn=(p.substance||"").split(/[,;]/)[0].trim().split(/[\s\/-]/)[0];add(inn.toLowerCase(),w);
+  if(p.atc)add(p.atc,w/2);
+ }
+ TERMS=[...m.values()].sort((a,b)=>b.w-a.w||a.t.length-b.t.length);
+}
+function suggest(raw){
+ if(raw.length<2||/\s$/.test(raw)||!PRODUCTS.length)return "";
+ if(!TERMS)buildTerms();
+ const k=fold(raw);
+ for(const x of TERMS){if(x.k.length>k.length&&x.k.startsWith(k))return x.t.slice(raw.length);}
+ return "";
+}
+function paintGhost(){
+ const q=$("#q"),rest=$("#qrest");if(!q||!rest)return;
+ const atEnd=q.selectionStart===q.value.length;
+ const r=document.activeElement===q&&atEnd?suggest(q.value):"";
+ $("#qtyped").textContent=q.value;rest.textContent=r;
+ const g=$("#qghost");g.scrollLeft=q.scrollLeft;
+}
+function acceptGhost(){
+ const r=$("#qrest")&&$("#qrest").textContent;if(!r)return false;
+ const q=$("#q");q.value+=r;track("search_suggestion_accept",{q:q.value});doSearch();paintGhost();
+ q.focus({preventScroll:true});q.setSelectionRange(q.value.length,q.value.length);return true;
+}
 function doSearch(){
- const raw=$("#q").value.trim();$("#qx").hidden=!raw;
+ const raw=$("#q").value.trim();$("#qx").hidden=!raw;paintGhost();
  if(!PRODUCTS.length){$("#homeIdle").hidden=!!raw;$("#qinfo").hidden=!raw;$("#qinfo").textContent="Načítám databázi SÚKL…";return;}
  const t0=performance.now();const res=search(raw);const ms=Math.round(performance.now()-t0);
  const word=n=>n===1?"přípravek":n<5?"přípravky":"přípravků";
@@ -387,7 +419,13 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(!isText(document.ac
 on("#bd","click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();});
 on("#q","input",doSearch);
-on("#q","keydown",e=>{if(e.key==="Enter")$("#q").blur();});
+on("#q","keydown",e=>{
+ if((e.key==="Tab"||e.key==="ArrowRight")&&$("#qrest").textContent&&$("#q").selectionStart===$("#q").value.length){e.preventDefault();acceptGhost();return;}
+ if(e.key==="Enter")$("#q").blur();
+});
+on("#q","focus",paintGhost);on("#q","blur",()=>setTimeout(paintGhost,0));
+on("#q","select",paintGhost);on("#q","scroll",paintGhost);
+on("#qrest","pointerdown",e=>{e.preventDefault();acceptGhost();});
 on("#tq","input",renderDocs);
 on("#ain","input",()=>{const t=$("#ain");$("#asend").disabled=!t.value.trim();t.style.height="auto";t.style.height=Math.min(140,t.scrollHeight)+"px";});
 on("#ain","keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("#ain").value);}});
@@ -410,7 +448,7 @@ async function boot(){
  if(PAGE==="home"){
   try{const q=sessionStorage.getItem("cx_q");if(q)$("#q").value=q;}catch(e){}
   renderHome();doSearch();
-  await Promise.all([loadCardio,loadHas,loadDLP()]);renderHome();doSearch();
+  await Promise.all([loadCardio,loadHas,loadDLP()]);TERMS=null;renderHome();doSearch();
  } else if(PAGE==="drug"){
   await Promise.all([loadCardio,loadHas]);
   S.drug=await getCard(id);if(!S.drug||!product(id))await loadDLP();

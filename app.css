@@ -142,3 +142,9 @@ h1{font-size:32px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01e
   body.kb .tabbar{display:none}
   body.kb .composer{bottom:0}
 }
+/* inline autocompletion: typed text + grey suggestion in the search field */
+.qwrap{position:relative;flex:1;min-width:0;display:flex;align-items:center;height:100%}
+.qwrap input{position:relative;z-index:1;width:100%;padding:0;-webkit-appearance:none;appearance:none}
+.ghost{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-size:16px;line-height:normal;white-space:pre;overflow:hidden;pointer-events:none;z-index:2}
+.ghost .typed{color:transparent}
+.ghost .rest{color:var(--soft);pointer-events:auto;cursor:pointer}
