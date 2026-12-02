@@ -60,7 +60,7 @@ body{margin:0;background:var(--stage);font-family:var(--font)}
 const wide=matchMedia("(min-width:600px) and (min-height:600px)");
 function mount(){
   const use=wide.matches?"frameApp":"fullApp",other=wide.matches?"fullApp":"frameApp";
-  const f=document.getElementById(use);if(!f.getAttribute("src"))f.setAttribute("src","app.html");
+  const f=document.getElementById(use);if(!f.getAttribute("src"))f.setAttribute("src","home.html");
   document.getElementById(other).removeAttribute("src");
   fit();
 }

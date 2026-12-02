@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SPC · Codex11 Kardio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="spc" data-tab="">
+<div class="app">
+<section class="view" id="v-spc">
+  <div class="sticky" id="spcSticky">
+    <div class="pad top"><button class="ibtn" data-back data-ev="spc_back" aria-label="Zpět" data-i="left"></button><div class="grow"><span class="label" style="font-size:12px">SPC</span><b style="font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="spcDrug"></b></div><button class="ibtn" data-go="docs" data-ev="spc_docs_tap" aria-label="Obsah a dokumenty" data-i="file"></button></div>
+    <div class="pad rail" id="rail"></div>
+  </div>
+  <div class="pad stack" style="padding-block:8px 60px;gap:28px" id="spcBody"></div>
+</section>
+</div>
+<div class="backdrop" id="bd" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+  <div class="grab"></div>
+  <div class="shtop"><span style="width:32px"></span><span class="t" id="shT">Co říct pacientovi</span><button class="x" id="shX" data-ev="patient_sheet_close" aria-label="Zavřít"><span data-i="x"></span></button></div>
+  <div class="body" id="adv"></div>
+  <div class="foot"><button class="primary" id="shShare" data-ev="patient_share_tap"><span data-i="share"></span>Sdílet s pacientem</button></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<nav class="tabbar" aria-label="Hlavní menu"><a class="tab on" href="home.html" data-ev="tabbar_tap" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span>Léky</span></a><a class="tab" href="diagnozy.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Diagnózy</span></a><a class="tab" href="kombinace.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Kombinace</span></a><a class="tab" href="saved.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>Uložené</span></a><a class="tab" href="assistant.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 14.06A2 2 0 0 0 8.5 12.6L2.37 11a.5.5 0 0 1 0-.96L8.5 8.46A2 2 0 0 0 9.94 7l1.58-6.13a.5.5 0 0 1 .96 0L14.06 7A2 2 0 0 0 15.5 8.46l6.13 1.58a.5.5 0 0 1 0 .96L15.5 12.6a2 2 0 0 0-1.44 1.45l-1.58 6.13a.5.5 0 0 1-.96 0z"/></svg><span>Asistent</span></a></nav>
+<script src="app.js"></script>
+</body>
+</html>
