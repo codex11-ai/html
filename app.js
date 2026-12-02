@@ -381,6 +381,9 @@ document.addEventListener("click",e=>{
  if(b.id==="btnSave"){const id=S.prod.id;S.saved.has(id)?S.saved.delete(id):S.saved.add(id);store.set("cx_saved",[...S.saved]);const on=S.saved.has(id);b.innerHTML=ic("bookmark",on?"fill:currentColor":"");toast(on?"Uloženo":"Odebráno z uložených");track("card_bookmark_toggle",{drug:id,saved:on});return;}
 });
 const on=(sel,ev,fn)=>{const el=$(sel);if(el)el.addEventListener(ev,fn);};
+const isText=el=>!!el&&el.matches&&el.matches("input,textarea");
+document.addEventListener("focusin",e=>{if(isText(e.target))document.body.classList.add("kb");});
+document.addEventListener("focusout",()=>{setTimeout(()=>{if(!isText(document.activeElement))document.body.classList.remove("kb");},50);});
 on("#bd","click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();});
 on("#q","input",doSearch);
