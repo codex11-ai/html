@@ -429,6 +429,8 @@ on("#q","keydown",e=>{
 on("#q","focus",paintGhost);on("#q","blur",()=>setTimeout(paintGhost,0));
 on("#q","select",paintGhost);on("#q","scroll",paintGhost);
 on("#qrest","pointerdown",e=>{e.preventDefault();acceptGhost();});
+/* One tap on the field while a grey suggestion is shown accepts it */
+on("#q","pointerdown",e=>{if($("#qrest").textContent&&document.activeElement===$("#q")){e.preventDefault();acceptGhost();}});
 on("#tq","input",renderDocs);
 on("#ain","input",()=>{const t=$("#ain");$("#asend").disabled=!t.value.trim();t.style.height="auto";t.style.height=Math.min(140,t.scrollHeight)+"px";});
 on("#ain","keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("#ain").value);}});
