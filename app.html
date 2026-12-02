@@ -187,7 +187,6 @@ h1{font-size:32px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01e
       <button class="pill" data-go="spc" data-ev="card_spc_tap"><span data-i="list"></span>SPC</button>
       <button class="ibtn" id="btnSave" data-ev="card_bookmark_tap" aria-label="Uložit"></button>
     </div>
-    <div class="pad" id="stickyName" hidden style="font-weight:700;font-size:17px;padding-bottom:8px"></div>
     <div class="pad tabs" id="cardTabs"></div>
   </div>
   <div class="pad content" id="cardBody"></div>
@@ -368,7 +367,7 @@ function render(v){
  if(v==="other")renderOther();
  show(v);
  if(v==="spc"&&S.jumpTo){const t=S.jumpTo;S.jumpTo=null;requestAnimationFrame(()=>jumpChap(t,false));}
- if(v==="search")setTimeout(()=>$("#q").focus(),50);
+ if(v==="search")setTimeout(()=>$("#q").focus({preventScroll:true}),50);
 }
 function product(id){return PROD[id]||(CARDS[id]&&{id,name:CARDS[id].name.toUpperCase(),strength:CARDS[id].strength,form:CARDS[id].form||"",route:CARDS[id].route||"",atc:CARDS[id].atc,substance:CARDS[id].substance,holder:CARDS[id].holder||"",rx:true,supplied:true});}
 function openProduct(id){
@@ -418,7 +417,6 @@ const intItem=(x,hollow,short)=>`<div class="item"><span class="dot${hollow?" ho
 const quickRows=q=>[["Cíl",q.target],["Zahájení",q.start],["Kontroly",q.monitor],["Pozor",q.caution]].filter(x=>x[1]);
 function renderCard(){
  const p=S.prod,d=S.drug;
- $("#stickyName").textContent=d?d.fullName:prodName(p);
  $("#btnSave").innerHTML=ic("bookmark",S.saved.has(p.id)?"fill:currentColor":"");
  $("#btnPatient").hidden=!d;$("[data-go=spc]").hidden=!d;
  $("#cardTabs").innerHTML=d?TABS.map(([id,l],i)=>`<button class="chip${i===0?" on":""}" data-jump="${id}" data-ev="card_section_tap">${l}</button>`).join(""):"";
@@ -446,7 +444,7 @@ function renderCard(){
 }
 function onScroll(){
  if(!$("#v-card").hidden&&S.drug){
-  const st=$("#cardSticky"),y=window.scrollY;st.classList.toggle("shadow",y>4);$("#stickyName").hidden=y<120;
+  const st=$("#cardSticky"),y=window.scrollY;st.classList.toggle("shadow",y>4);
   let cur="s43";for(const [id] of TABS){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<st.offsetHeight+60)cur=id;}
   document.querySelectorAll("#cardTabs .chip").forEach(c=>c.classList.toggle("on",c.dataset.jump===cur));
  }
@@ -506,7 +504,7 @@ function renderSpc(){
  setRail(CH[0][0]);
  requestAnimationFrame(()=>document.documentElement.style.setProperty("--stickc",($("#spcSticky").offsetHeight+12)+"px"));
 }
-function setRail(n){document.querySelectorAll("#rail button").forEach(b=>{const on=b.dataset.rail===n;if(on&&!b.classList.contains("on"))b.scrollIntoView({inline:"center",block:"nearest"});b.classList.toggle("on",on);});}
+function setRail(n){document.querySelectorAll("#rail button").forEach(b=>{const on=b.dataset.rail===n;if(on&&!b.classList.contains("on")){const r=b.parentElement;r.scrollTo({left:b.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:"smooth"});}b.classList.toggle("on",on);});}
 function jumpChap(n,smooth){
  const el=document.getElementById("ch-"+n);if(!el)return;S.jumping=true;setRail(n);
  const y=el.getBoundingClientRect().top+window.scrollY-$("#spcSticky").offsetHeight-8;
@@ -622,7 +620,7 @@ document.addEventListener("click",e=>{
  if(b.id==="btnPatient"){openSheet();return;}
  if(b.id==="shX"){closeSheet();return;}
  if(b.id==="shShare"){shareSummary();return;}
- if(b.id==="qx"){$("#q").value="";doSearch();$("#q").focus();return;}
+ if(b.id==="qx"){$("#q").value="";doSearch();$("#q").focus({preventScroll:true});return;}
  if(b.id==="asend"){ask($("#ain").value);return;}
  if(b.id==="newChat"){CHAT=[];store.set("cx_chat",CHAT);renderChat();return;}
  if(b.id==="btnSave"){const id=S.prod.id;S.saved.has(id)?S.saved.delete(id):S.saved.add(id);store.set("cx_saved",[...S.saved]);const on=S.saved.has(id);b.innerHTML=ic("bookmark",on?"fill:currentColor":"");toast(on?"Uloženo":"Odebráno z uložených");track("card_bookmark_toggle",{drug:id,saved:on});return;}
