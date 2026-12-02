@@ -68,7 +68,7 @@ function mount(){
 function fit(){
   const p=document.getElementById("phone");if(!wide.matches)return;
   const w=393+26,h=852+26;
-  const k=Math.min(0.72,(window.innerHeight*0.8)/h,(window.innerWidth-40)/w);
+  const k=Math.min(0.62,(window.innerHeight*0.72)/h,(window.innerWidth-40)/w);
   p.style.setProperty("--k",k.toFixed(3));p.style.margin=`${(h*(k-1))/2}px ${(w*(k-1))/2}px`;
 }
 wide.addEventListener("change",mount);window.addEventListener("resize",fit);mount();
