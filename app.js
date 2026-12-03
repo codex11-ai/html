@@ -1,3 +1,5 @@
+/* Inside the desktop phone frame there is no real safe area: reserve room for the home indicator */
+try{if(window.top!==window)document.documentElement.classList.add("framed");}catch(e){document.documentElement.classList.add("framed");}
 /* ---------- analytics ---------- */
 function track(ev, props){console.log("[CX] analytics", ev, JSON.stringify(props||{}));}
 

@@ -1,3 +1,5 @@
+:root{--sab:env(safe-area-inset-bottom,0px)}
+html.framed{--sab:24px}
 /* Web port of the Codex11 iOS app: one view at a time, sticky bars, bottom sheet. Light monochrome look by design. */
 :root{
   --bg:#F2F2EF; --card:#FFFFFF; --ink:#121212; --mid:#454545; --mute:#757575; --soft:#8A8A87; --line:#E9E9E9; --dim:rgba(0,0,0,.45);
@@ -16,7 +18,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,textarea:focus-visible{
 svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app{max-width:520px;margin:0 auto;height:100%;height:100dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative;scrollbar-width:none}
 .app::-webkit-scrollbar{display:none}
-.view{min-height:calc(100vh - 84px);min-height:calc(100dvh - 84px - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.view{min-height:calc(100vh - 84px);min-height:calc(100dvh - 84px - var(--sab));display:flex;flex-direction:column}
 [hidden]{display:none!important}
 .pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .top{display:flex;align-items:center;gap:10px;padding-block:10px;min-height:64px;box-sizing:border-box}
@@ -49,12 +51,12 @@ h1{font-size:32px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01e
 .badge.dark{background:var(--ink);color:#fff}
 .badge svg.i{width:14px;height:14px}
 /* iOS 26/27 floating Liquid Glass tab bar, fixed on every page */
-.tabbar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;width:calc(100% - 2*max(16px,env(safe-area-inset-left,0px)));max-width:488px;height:64px;display:flex;align-items:stretch;gap:2px;padding:4px;border-radius:32px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(255,255,255,.7),0 0 0 .5px rgba(0,0,0,.06);z-index:15;transform:translateZ(0)}
+.tabbar{position:fixed;left:0;right:0;bottom:calc(10px + var(--sab));margin:0 auto;width:calc(100% - 2*max(16px,env(safe-area-inset-left,0px)));max-width:488px;height:64px;display:flex;align-items:stretch;gap:2px;padding:4px;border-radius:32px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 10px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(255,255,255,.7),0 0 0 .5px rgba(0,0,0,.06);z-index:15;transform:translateZ(0)}
 .tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:28px;font-size:10.5px;font-weight:600;color:var(--mid);text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .tab.on{color:var(--ink);background:rgba(18,18,18,.07)}
 .tab svg.i{width:23px;height:23px}
 .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.app{padding-bottom:calc(84px + var(--sab))}
 .stack{display:flex;flex-direction:column;gap:18px}
 .sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
 .sticky.shadow{box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -90,7 +92,7 @@ h1{font-size:32px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01e
 .sheet{position:fixed;left:8px;right:8px;bottom:8px;max-width:504px;max-height:86vh;margin:0 auto;background:var(--card);border-radius:36px;z-index:21;display:flex;flex-direction:column;transform:translateY(110%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .sheet.show{transform:none}
 .sheet .body{overflow:auto;padding:0 22px 8px}
-.sheet .foot{padding:10px 22px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .foot{padding:10px 22px calc(18px + var(--sab))}
 .grab{width:36px;height:5px;border-radius:3px;background:#C7C7C7;margin:8px auto 8px}
 .shtop{display:flex;align-items:center;gap:10px;padding:4px 22px 14px;border-bottom:1px solid var(--line)}
 .shtop .t{flex:1;text-align:center;font-size:19px;font-weight:700}
@@ -117,7 +119,7 @@ h1{font-size:32px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.01e
 .cnt.dark{background:var(--ink);color:#fff}
 .prose{font-size:16px;line-height:1.55}
 .hint{font-size:14px;color:var(--soft);line-height:1.45}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink);animation:sp 0.8s linear infinite;margin:40px auto 12px}
 @keyframes sp{to{transform:rotate(360deg)}}

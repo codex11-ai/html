@@ -31,7 +31,7 @@ body{margin:0;background:var(--stage);font-family:var(--font)}
   .sig{display:flex;gap:6px;align-items:center}
   .sig svg{display:block}
   .screen iframe{flex:1;width:100%;border:0;display:block;background:var(--screen)}
-  .home{height:28px;flex:none;background:var(--screen);display:grid;place-items:center}
+  .home{position:absolute;left:0;right:0;bottom:0;height:28px;display:grid;place-items:center;pointer-events:none;z-index:3}
   .home span{width:134px;height:5px;border-radius:3px;background:var(--ink)}
 }
 </style>
