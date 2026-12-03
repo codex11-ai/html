@@ -128,9 +128,11 @@ function back(){
  if(same&&history.length>1){history.back();return;}
  location.href=(PAGE==="spc"||PAGE==="docs")&&QS.get("id")?`drug.html?id=${encodeURIComponent(QS.get("id"))}`:"home.html";
 }
-function product(id){return PROD[id]||(CARDS[id]&&{id,name:CARDS[id].name.toUpperCase(),strength:CARDS[id].strength,form:CARDS[id].form||"",route:CARDS[id].route||"",atc:CARDS[id].atc,substance:CARDS[id].substance,holder:CARDS[id].holder||"",rx:true,supplied:true});}
+const RP=store.get("cx_recent_p",{});
+function product(id){return PROD[id]||RP[id]||(CARDS[id]&&{id,name:CARDS[id].name.toUpperCase(),strength:CARDS[id].strength,form:CARDS[id].form||"",route:CARDS[id].route||"",atc:CARDS[id].atc,substance:CARDS[id].substance,holder:CARDS[id].holder||"",rx:true,supplied:true});}
 function openProduct(id){
  S.recent=[id,...S.recent.filter(x=>x!==id)].slice(0,5);store.set("cx_recent",S.recent);
+ const p=product(id);if(p){RP[id]={id:p.id,name:p.name,strength:p.strength,form:p.form,route:p.route,atc:p.atc,substance:p.substance,holder:p.holder,rx:p.rx,supplied:p.supplied};for(const k of Object.keys(RP))if(!S.recent.includes(k))delete RP[k];store.set("cx_recent_p",RP);}
  track("drug_open",{drug:id});
  location.href=`drug.html?id=${encodeURIComponent(id)}`;
 }
@@ -198,6 +200,7 @@ function doSearch(){
  $("#qinfo").textContent=raw?(res.length?`${res.length===60?"60+":res.length} ${word(res.length)} · ${ms} ms`:"Nic jsme nenašli. Zkuste látku nebo ATC kód."):`Hledejte v ${PRODUCTS.length.toLocaleString("cs-CZ")} přípravcích SÚKL podle názvu, látky, ATC nebo kódu SÚKL.`;
  $("#results").hidden=!res.length;
  $("#results").innerHTML=res.map(p=>resultRow(p,"search_result_tap",true)).join("");
+ try{sessionStorage.setItem("cx_res",JSON.stringify({q:raw,info:$("#qinfo").textContent,html:$("#results").innerHTML}));}catch(e){}
  clearTimeout(qTimer);if(raw)qTimer=setTimeout(()=>track("search_query",{q:raw,results:res.length,ms}),600);
 }
 
@@ -452,21 +455,36 @@ function loadDLP(){
  return dlpP=getJSON("dlp-index.json").then(ix=>{PRODUCTS=ix.products;BATCH=ix.batch;PROD={};for(const p of PRODUCTS)PROD[p.id]=p;track("db_loaded",{products:PRODUCTS.length,ms:Math.round(performance.now()-t0)});})
   .catch(e=>{track("db_failed",{error:String(e)});const i=$("#dbinfo");if(i)i.textContent="Databázi SÚKL se nepodařilo načíst.";});
 }
+function sessionGet(k){try{return JSON.parse(sessionStorage.getItem(k)||"null");}catch(e){return null;}}
+function sessionSet(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 async function boot(){
  const id=QS.get("id");
  if(PAGE==="home"){
   try{const q=sessionStorage.getItem("cx_q");if(q)$("#q").value=q;}catch(e){}
-  renderHome();doSearch();
-  await Promise.all([loadCardio,loadHas,loadDLP()]);TERMS=null;renderHome();doSearch();
+  renderHome();
+  /* paint the last results at once so nothing shifts while the database loads */
+  let cached=null;try{cached=JSON.parse(sessionStorage.getItem("cx_res")||"null");}catch(e){}
+  const raw0=$("#q").value.trim();
+  if(raw0&&cached&&cached.q===raw0){$("#qx").hidden=false;$("#homeIdle").hidden=true;$("#qinfo").hidden=false;$("#qinfo").textContent=cached.info;$("#results").hidden=false;$("#results").innerHTML=cached.html;}
+  else doSearch();
+  await Promise.all([loadCardio,loadHas,loadDLP()]);TERMS=null;
+  for(const id of S.recent){const p=PROD[id];if(p&&!RP[id])RP[id]=p;}store.set("cx_recent_p",RP);
+  renderHome();if(raw0)doSearch();
  } else if(PAGE==="drug"){
+  /* card opened in this session: paint it at once, no empty frame */
+  const hot=sessionGet("cx_open_"+id);
+  if(hot){S.drug=hot.d;S.prod=hot.p;renderCard();}
   await Promise.all([loadCardio,loadHas]);
-  S.drug=await getCard(id);if(!S.drug||!product(id))await loadDLP();
-  S.prod=product(id);if(!S.prod){location.replace("home.html");return;}
-  renderCard();
+  const d=await getCard(id);if(!d||!product(id))await loadDLP();
+  const p=product(id);if(!p){location.replace("home.html");return;}
+  if(!hot){S.drug=d;S.prod=p;renderCard();}
+  sessionSet("cx_open_"+id,{d,p});
  } else if(PAGE==="spc"||PAGE==="docs"){
-  await Promise.all([loadCardio,loadHas]);S.drug=await getCard(id);
-  if(!S.drug){location.replace(`drug.html?id=${encodeURIComponent(id||"")}`);return;}
-  S.prod=product(id);
+  const hot=sessionGet("cx_open_"+id);
+  if(hot&&hot.d){S.drug=hot.d;S.prod=hot.p;}
+  else{await Promise.all([loadCardio,loadHas]);S.drug=await getCard(id);
+   if(!S.drug){location.replace(`drug.html?id=${encodeURIComponent(id||"")}`);return;}
+   S.prod=product(id);}
   if(PAGE==="spc"){renderSpc();const ch=QS.get("ch");if(ch)requestAnimationFrame(()=>jumpChap(ch,false));}
   else renderDocs();
  } else if(PAGE==="settings"){
