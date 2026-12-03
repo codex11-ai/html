@@ -373,7 +373,7 @@ async function answer(q){
 }
 function renderChat(){
  const m=$("#msgs");
- if(!CHAT.length){m.innerHTML=`<div style="padding-top:24px" class="stack"><div><h1 style="font-size:26px">Na co se chcete zeptat?</h1><p class="sub">Odpovídám z karet Codex11 a SPC SÚKL.</p></div><div class="chips">${SUGGEST.map(s=>`<button class="chip" data-ask="${esc(s)}" data-ev="assistant_suggestion_tap">${esc(s)}</button>`).join("")}</div></div>`;return;}
+ if(!CHAT.length){m.innerHTML=`<div style="padding-top:10px" class="stack"><div><h1>Na co se chcete zeptat?</h1><p class="sub">Odpovídám z karet Codex11 a SPC SÚKL.</p></div><div class="chips">${SUGGEST.map(s=>`<button class="chip" data-ask="${esc(s)}" data-ev="assistant_suggestion_tap">${esc(s)}</button>`).join("")}</div></div>`;return;}
  m.innerHTML=CHAT.map(x=>x.me?`<div class="bub me">${esc(x.text)}</div>`:`<div class="bub ai">${esc(x.text)}</div>${(x.blocks||[]).map(b=>`<div class="blk${b.danger?" danger":""}"><b>${esc(b.title)}</b>${b.lines.map(l=>`<div class="l">${esc(l)}</div>`).join("")}${b.drug?`<button class="more" data-drug="${esc(b.drug)}" ${b.chap?`data-open-chap="${b.chap}"`:""} data-ev="assistant_block_open">${b.chap?"Otevřít SPC "+b.chap:"Otevřít kartu"} ${ic("chev")}</button>`:""}</div>`).join("")}`).join("")+(S.thinking?`<div class="bub ai" style="color:var(--mute)">Hledám…</div>`:"");
  requestAnimationFrame(()=>SC.scrollTo(0,SC.scrollHeight));
 }
