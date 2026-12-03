@@ -325,7 +325,7 @@ function renderSettings(){
  <div class="label">Databáze</div>
  <div class="card"><div class="shead"><span class="ibox">${ic("layers")}</span><div class="grow"><div class="t" style="font-size:18px">SÚKL ${esc(BATCH)}</div><div class="s">${PRODUCTS.length.toLocaleString("cs-CZ")} přípravků · hledání v telefonu</div></div></div><hr><div class="note">Karty Codex11: ${n} kardiologických přípravků (ATC C a B01) s kontraindikacemi, interakcemi a dávkováním.</div></div>
  <div class="label">Obor</div><div class="list"><div class="row"><span class="ibox">${ic("heart")}</span><span class="grow t">Kardiologie</span></div></div>
- <p class="hint">Codex11 Kardio, webová verze prototypu. Data: SÚKL DLP a databáze Codex11 z SPC.</p>`;
+ <p class="hint">Codex11, webová verze prototypu. Data: SÚKL DLP a databáze Codex11 z SPC.</p>`;
 }
 
 /* ---------- assistant (mirror of iOS AssistantEngine) ---------- */
