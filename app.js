@@ -29,7 +29,12 @@ const IC={
  share:'<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
  sparkles:'<path d="M9.94 14.06A2 2 0 0 0 8.5 12.6L2.37 11a.5.5 0 0 1 0-.96L8.5 8.46A2 2 0 0 0 9.94 7l1.58-6.13a.5.5 0 0 1 .96 0L14.06 7A2 2 0 0 0 15.5 8.46l6.13 1.58a.5.5 0 0 1 0 .96L15.5 12.6a2 2 0 0 0-1.44 1.45l-1.58 6.13a.5.5 0 0 1-.96 0z"/>',
  edit:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.38 2.63a1 1 0 0 1 3 3l-9.01 9.01a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z"/>',
- up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'
+ up:'<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+ patient:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/>',
+ xcircle:'<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" opacity=".45"/><path d="m15 9-6 6M9 9l6 6" stroke="#fff"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ checkc:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+ audio:'<path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>'
 };
 const ic=(n,style)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${style?` style="${style}"`:""}>${IC[n]||""}</svg>`;
 function paintIcons(root){(root||document).querySelectorAll("[data-i]").forEach(el=>{if(!el.dataset.done){el.insertAdjacentHTML("afterbegin",ic(el.dataset.i));el.dataset.done=1;}});}
@@ -53,7 +58,27 @@ let CARDS={}, PRODUCTS=[], BATCH="", PROD={}, HAS={};
 const SHARDS=8, shardP={};
 function loadShard(i){return shardP[i]||(shardP[i]=fetch(`cards-${i}.json`).then(r=>r.json()).then(list=>{list.forEach(d=>{if(!CARDS[d.id])CARDS[d.id]=d;});track("cards_shard_loaded",{shard:i,cards:list.length});}).catch(e=>{delete shardP[i];track("cards_shard_failed",{shard:i,error:String(e)});}));}
 const hasCard=id=>!!(CARDS[id]||HAS[id]);
-const EXAMPLES=["warfarin","bisoprolol","apixaban","amiodaron","B01A","atorvastatin"];
+/* Specialties: same list and order as the iOS app ("Kdo jste?") */
+const SPECS=[
+ ["farma","Farmaceut",[],["Ibuprofen","Paracetamol","Cetirizin","Omeprazol","Ambroxol","Diosmin"]],
+ ["praktik","Praktický lékař",[],["Ibuprofen","Paracetamol","Amoxicilin","Omeprazol","Metformin","Ramipril"]],
+ ["kardio","Kardiolog",["C","B01"],["Warfarin","Bisoprolol","Ramipril","Atorvastatin","Amiodaron","Apixaban"]],
+ ["intern","Internista",["C","A10","B01","A02"],["Metformin","Ramipril","Atorvastatin","Furosemid","Pantoprazol","Apixaban"]],
+ ["diabeto","Diabetolog",["A10","H03"],["Metformin","Gliklazid","Empagliflozin","Semaglutid","Glargin","Levothyroxin"]],
+ ["neuro","Neurolog",["N03","N04","N02C","N07"],["Levetiracetam","Lamotrigin","Valproát","Levodopa","Sumatriptan","Gabapentin"]],
+ ["psych","Psychiatr",["N05","N06"],["Sertralin","Escitalopram","Kvetiapin","Olanzapin","Lithium","Alprazolam"]],
+ ["alergo","Alergolog",["R06","R03","H02"],["Cetirizin","Bilastin","Desloratadin","Montelukast","Adrenalin","Budesonid"]],
+ ["infekce","Infekcionista",["J01","J02","J05"],["Amoxicilin","Klarithromycin","Ciprofloxacin","Doxycyklin","Flukonazol","Aciklovir"]],
+ ["gastro","Gastroenterolog",["A02","A03","A06","A07"],["Omeprazol","Pantoprazol","Mesalazin","Loperamid","Itoprid","Laktulosa"]],
+ ["revma","Revmatolog",["M01","M04","L04A","H02"],["Methotrexát","Ibuprofen","Prednison","Alopurinol","Kolchicin","Diklofenak"]],
+ ["nefro","Nefrolog",["C03","B03XA","V03AE","H05BX"],["Furosemid","Spironolakton","Kalcitriol","Sevelamer","Epoetin","Ramipril"]],
+];
+let SPEC=store.get("cx_specs",[]);
+const chosenSpecs=()=>SPECS.filter(x=>SPEC.includes(x[0]));
+function specExamples(){const list=chosenSpecs().length?chosenSpecs():[SPECS[2]];const out=[];for(const x of list)for(const e of x[3])if(!out.includes(e))out.push(e);return out.slice(0,list.length>1?9:6);}
+const specATC=()=>chosenSpecs().flatMap(x=>x[2]);
+function toggleSpec(id){SPEC=SPEC.includes(id)?SPEC.filter(x=>x!==id):[...SPEC,id];store.set("cx_specs",SPEC);track("specialty_toggle",{id,on:SPEC.includes(id)});}
+const specChips=(filter)=>SPECS.filter(x=>!filter||fold(x[1]).includes(fold(filter))).map(([id,name])=>{const on=SPEC.includes(id);return `<button class="schip${on?" on":""}" data-spec="${id}" data-ev="specialty_chip" aria-pressed="${on}">${on?ic("check"):""}${esc(name)}</button>`;}).join("");
 const CH=[["4.1","Terapeutické indikace"],["4.2","Dávkování a způsob podání"],["4.3","Kontraindikace"],["4.4","Zvláštní upozornění a opatření"],["4.5","Interakce s jinými léčivými přípravky"],["4.6","Fertilita, těhotenství a kojení"],["4.7","Účinky na schopnost řídit"],["4.8","Nežádoucí účinky"],["4.9","Předávkování"],["!","Mimořádné situace"]];
 
 function transform(d){
@@ -142,14 +167,13 @@ function renderHome(){
  const rec=S.recent.map(product).filter(Boolean);
  $("#recentWrap").hidden=!rec.length;
  $("#recent").innerHTML=rec.map(p=>resultRow(p,"home_recent_tap",false)).join("");
- $("#examples").innerHTML=EXAMPLES.map(e=>`<button class="chip" data-q="${esc(e)}" data-ev="home_example_tap">${esc(e)}</button>`).join("");
- $("#dbinfo").textContent=PRODUCTS.length?`Databáze SÚKL ${BATCH} · ${PRODUCTS.length.toLocaleString("cs-CZ")} přípravků`:"Načítám databázi SÚKL…";
+ $("#examples").innerHTML=specExamples().map(e=>`<button class="chip" data-q="${esc(e)}" data-ev="home_example_tap">${esc(e)}</button>`).join("");
 }
 /* ---------- search: whole SÚKL index in memory, products with a Codex11 card first ---------- */
 function search(query,limit){
  const words=fold(query).split(/\s+/).filter(Boolean);if(!words.length)return [];
  const hits=[];for(const p of PRODUCTS){if(words.every(w=>p.search.includes(w))){hits.push(p);if(hits.length>=400)break;}}
- hits.sort((a,b)=>{const ea=hasCard(a.id),eb=hasCard(b.id);if(ea!==eb)return ea?-1:1;const pa=a.search.startsWith(words[0]),pb=b.search.startsWith(words[0]);if(pa!==pb)return pa?-1:1;if(a.supplied!==b.supplied)return a.supplied?-1:1;return a.name<b.name?-1:a.name>b.name?1:0;});
+ const atc=specATC();hits.sort((a,b)=>{const ea=hasCard(a.id),eb=hasCard(b.id);if(ea!==eb)return ea?-1:1;const sa=atc.some(x=>a.atc.startsWith(x)),sb=atc.some(x=>b.atc.startsWith(x));if(sa!==sb)return sa?-1:1;const pa=a.search.startsWith(words[0]),pb=b.search.startsWith(words[0]);if(pa!==pb)return pa?-1:1;if(a.supplied!==b.supplied)return a.supplied?-1:1;return a.name<b.name?-1:a.name>b.name?1:0;});
  return hits.slice(0,limit||60);
 }
 function resultRow(p,ev,badges){
@@ -190,14 +214,26 @@ function acceptGhost(){
  const q=$("#q");q.value+=r;track("search_suggestion_accept",{q:q.value});doSearch();paintGhost();
  q.focus({preventScroll:true});q.setSelectionRange(q.value.length,q.value.length);return true;
 }
+function suggestList(raw){
+ if(raw.length<2||!PRODUCTS.length)return [];
+ if(!TERMS)buildTerms();const k=fold(raw);const out=[];
+ for(const x of TERMS){if(x.k.length>k.length&&x.k.startsWith(k)){out.push(x.t);if(out.length===5)break;}}
+ return out;
+}
+function paintSugg(){
+ const el=$("#sugg");if(!el)return;const q=$("#q");const raw=q.value.trim();
+ const list=document.activeElement===q?suggestList(raw):[];
+ el.hidden=!list.length;
+ el.innerHTML=list.map(t=>`<button class="row srow" data-sugg="${esc(t)}" data-ev="search_suggestion_tap">${ic("search")}<span class="grow">${esc(t)}</span></button>`).join("");
+}
 function doSearch(){
- const raw=$("#q").value.trim();$("#qx").hidden=!raw;paintGhost();
+ const raw=$("#q").value.trim();$("#qx").hidden=!raw;paintSugg();const sub=$("#homeSub");if(sub)sub.hidden=!!raw;
  if(!PRODUCTS.length){$("#homeIdle").hidden=!!raw;$("#qinfo").hidden=!raw;$("#qinfo").textContent="Načítám databázi SÚKL…";return;}
  const t0=performance.now();const res=search(raw);const ms=Math.round(performance.now()-t0);
  const word=n=>n===1?"přípravek":n<5?"přípravky":"přípravků";
  $("#homeIdle").hidden=!!raw;$("#qinfo").hidden=!raw&&!!PRODUCTS.length;
  try{sessionStorage.setItem("cx_q",raw);}catch(e){}
- $("#qinfo").textContent=raw?(res.length?`${res.length===60?"60+":res.length} ${word(res.length)} · ${ms} ms`:"Nic jsme nenašli. Zkuste látku nebo ATC kód."):`Hledejte v ${PRODUCTS.length.toLocaleString("cs-CZ")} přípravcích SÚKL podle názvu, látky, ATC nebo kódu SÚKL.`;
+ $("#qinfo").textContent=raw?(res.length?`${res.length===60?"60+":res.length} ${word(res.length)} z ${PRODUCTS.length.toLocaleString("cs-CZ")} v databázi SÚKL`:"Nic jsme nenašli. Zkuste látku nebo ATC kód."):`Hledejte v ${PRODUCTS.length.toLocaleString("cs-CZ")} přípravcích SÚKL podle názvu, látky, ATC nebo kódu SÚKL.`;
  $("#results").hidden=!res.length;
  $("#results").innerHTML=res.map(p=>resultRow(p,"search_result_tap",true)).join("");
  try{sessionStorage.setItem("cx_res",JSON.stringify({q:raw,info:$("#qinfo").textContent,html:$("#results").innerHTML}));}catch(e){}
@@ -210,7 +246,7 @@ const kiItem=t=>`<div class="item"><span class="dot"></span><div class="t">${esc
 const intItem=(x,hollow,short)=>`<div class="item"><span class="dot${hollow?" hollow":""}"></span><div><div class="t">${esc(x.group)}</div><div class="note">${esc(short?x.consequence:x.recommendation)}</div></div></div>`;
 const quickRows=q=>[["Cíl",q.target],["Zahájení",q.start],["Kontroly",q.monitor],["Pozor",q.caution]].filter(x=>x[1]);
 function renderCard(){
- const p=S.prod,d=S.drug;
+ const p=S.prod,d=S.drug;const nt=$("#navTitle");if(nt)nt.textContent=d?d.name:pretty(p.name);
  $("#btnSave").innerHTML=ic("bookmark",S.saved.has(p.id)?"fill:currentColor":"");
  $("#btnPatient").hidden=!d;$("[data-go=spc]").hidden=!d;
  $("#cardTabs").innerHTML=d?TABS.map(([id,l],i)=>`<button class="chip${i===0?" on":""}" data-jump="${id}" data-ev="card_section_tap">${l}</button>`).join(""):"";
@@ -263,7 +299,7 @@ function summaryText(d){
  L.push("Zdroj: Codex11, SPC SÚKL. Řiďte se pokyny svého lékaře.");return L.join("\n");
 }
 function openSheet(){
- const d=S.drug;$("#adv").innerHTML=advice(d).map(a=>`<div class="adv"><span class="ibox">${ic(IC[a.icon]?a.icon:"alert")}</span><span>${esc(a.text)}</span></div>`).join("");
+ const d=S.drug;$("#shT").textContent="Co říct pacientovi";$(".sheet .foot").hidden=false;$("#adv").innerHTML=advice(d).map(a=>`<div class="adv"><span class="ibox">${ic(IC[a.icon]?a.icon:"alert")}</span><span>${esc(a.text)}</span></div>`).join("");
  const bd=$("#bd"),sh=$("#sheet");bd.hidden=false;sh.hidden=false;requestAnimationFrame(()=>{bd.classList.add("show");sh.classList.add("show");});
  track("patient_sheet_open",{drug:d.sukl});
 }
@@ -318,17 +354,27 @@ function renderDocs(){
 
 /* ---------- settings ---------- */
 function renderSettings(){
- const n=new Set([...Object.keys(CARDS),...Object.keys(HAS)]).size;
- $("#settingsBody").innerHTML=`<div class="top"><button class="ibtn" data-back data-ev="settings_back" aria-label="Zpět">${ic("left")}</button><b class="grow" style="font-size:18px">Nastavení</b></div>
- <div class="label">Databáze</div>
- <div class="card"><div class="shead"><span class="ibox">${ic("layers")}</span><div class="grow"><div class="t" style="font-size:18px">SÚKL ${esc(BATCH)}</div><div class="s">${PRODUCTS.length.toLocaleString("cs-CZ")} přípravků · hledání v telefonu</div></div></div><hr><div class="note">Karty Codex11: ${n} kardiologických přípravků (ATC C a B01) s kontraindikacemi, interakcemi a dávkováním.</div></div>
- <div class="label">Obor</div><div class="list"><div class="row"><span class="ibox">${ic("heart")}</span><span class="grow t">Kardiologie</span></div></div>
- <p class="hint">Codex11 Kardio, webová verze prototypu. Data: SÚKL DLP a databáze Codex11 z SPC.</p>`;
+ $("#settingsBody").innerHTML=`<div class="label">Obor</div>
+ <div class="schips" id="specList">${specChips("")}</div>
+ <p class="hint" style="margin:0">Podle oboru seřadíme léky a nabídneme příklady na záložce Léky. Lze vybrat více oborů.</p>
+ <div class="label">Offline databáze</div>
+ <div class="card"><div class="shead">${ic("checkc")}<div class="grow"><div class="t" style="font-size:20px">Databáze nainstalována</div></div></div>
+ <div class="note">${PRODUCTS.length.toLocaleString("cs-CZ")} léků SÚKL · vydání ${esc(BATCH)}. Hledání funguje okamžitě i bez internetu.</div></div>
+ <div class="label">Siri a Zkratky</div>
+ <div class="card" style="gap:10px"><div class="shead">${ic("audio")}<b>„Hledej lék v Codex11“</b></div><div class="shead">${ic("pill")}<b>„Otevři Warfarin v Codex11“</b></div><div class="note">Hledat můžete i hlasem přes diktování na klávesnici.</div></div>`;
 }
 
 /* ---------- assistant (mirror of iOS AssistantEngine) ---------- */
 let CHAT=store.get("cx_chat",[]);
-const SUGGEST=["Co nekombinovat s warfarinem?","Warfarin a ibuprofen","Kdy nepodávat bisoprolol?","Dávkování apixabanu"];
+const SUGGEST=["Co nekombinovat s warfarinem?","Warfarin a ibuprofen","Dávkování Eliquis","Concor v těhotenství","Kdy nepodávat Xarelto?","Co říct pacientovi u Tritace?"];
+let CHATS=store.get("cx_chats",[]);
+function archiveChat(){if(CHAT.length){CHATS=[{at:Date.now(),title:(CHAT.find(m=>m.me)||{}).text||"Chat",msgs:CHAT},...CHATS].slice(0,30);store.set("cx_chats",CHATS);}}
+function openHistory(){
+ $("#shT").textContent="Historie chatů";$(".sheet .foot").hidden=true;
+ const day=t=>{const d=new Date(t),n=new Date();const k=x=>x.toDateString();if(k(d)===k(n))return "Dnes";const y=new Date(n-864e5);if(k(d)===k(y))return "Včera";return d.toLocaleDateString("cs-CZ");};
+ let last="";$("#adv").innerHTML=CHATS.length?CHATS.map((c,i)=>{const g=day(c.at);const h=g!==last?`<div class="label" style="padding-top:12px">${g}</div>`:"";last=g;return h+`<button class="row" data-chat="${i}" data-ev="assistant_open_history">${ic("msg")}<span class="grow t" style="font-size:16px;font-weight:500">${esc(c.title)}</span></button>`;}).join(""):`<p class="sub">Zatím žádné chaty.</p>`;
+ const bd=$("#bd"),sh=$("#sheet");bd.hidden=false;sh.hidden=false;requestAnimationFrame(()=>{bd.classList.add("show");sh.classList.add("show");});
+}
 function intent(q){const f=fold(q);const has=k=>k.some(x=>f.includes(x));
  if(has(["kontraind","nepodav","nesmi","kdy ne"]))return "ki";if(has(["interak","kombin","s cim","dohromady","spolu"]))return "int";
  if(has(["davk","jak uzivat","kolik","inr","zahaj"]))return "dose";if(has(["tehot","kojen","fertil"]))return "preg";
@@ -376,7 +422,7 @@ async function answer(q){
 }
 function renderChat(){
  const m=$("#msgs");
- if(!CHAT.length){m.innerHTML=`<div style="padding-top:10px" class="stack"><div><h1>Na co se chcete zeptat?</h1><p class="sub">Odpovídám z karet Codex11 a SPC SÚKL.</p></div><div class="chips">${SUGGEST.map(s=>`<button class="chip" data-ask="${esc(s)}" data-ev="assistant_suggestion_tap">${esc(s)}</button>`).join("")}</div></div>`;return;}
+ if(!CHAT.length){m.innerHTML=`<div class="stack" style="padding-top:4px;gap:16px"><p class="sub" style="margin:0">Zeptejte se na lék. Odpovídám z databáze Codex11 a SPC SÚKL, i bez internetu.</p><div class="label">Zkuste například</div><div class="chips">${SUGGEST.map(x=>`<button class="chip" data-ask="${esc(x)}" data-ev="assistant_suggestion_tap">${esc(x)}</button>`).join("")}</div></div>`;return;}
  m.innerHTML=CHAT.map(x=>x.me?`<div class="bub me">${esc(x.text)}</div>`:`<div class="bub ai">${esc(x.text)}</div>${(x.blocks||[]).map(b=>`<div class="blk${b.danger?" danger":""}"><b>${esc(b.title)}</b>${b.lines.map(l=>`<div class="l">${esc(l)}</div>`).join("")}${b.drug?`<button class="more" data-drug="${esc(b.drug)}" ${b.chap?`data-open-chap="${b.chap}"`:""} data-ev="assistant_block_open">${b.chap?"Otevřít SPC "+b.chap:"Otevřít kartu"} ${ic("chev")}</button>`:""}</div>`).join("")}`).join("")+(S.thinking?`<div class="bub ai" style="color:var(--mute)">Hledám…</div>`:"");
  requestAnimationFrame(()=>SC.scrollTo(0,SC.scrollHeight));
 }
@@ -391,9 +437,9 @@ const TABDEF=[["leky","pill","Léky"],["diag","clip","Diagnózy"],["komb","layer
 function renderTabbars(){document.querySelectorAll("[data-tabbar]").forEach(n=>{n.innerHTML=TABDEF.map(([id,i,l])=>`<button class="tab${S.tab===id?" on":""}" data-tab="${id}" data-ev="tabbar_tap">${ic(i)}${l}</button>`).join("");});}
 function renderOther(){
  if(S.tab==="ulo"){const list=[...S.saved].map(product).filter(Boolean);
-  $("#otherBody").innerHTML=`<div class="top"><b class="grow" style="font-size:21px">Uložené</b></div>${list.length?`<div class="list">${list.map(p=>resultRow(p,"saved_open",false)).join("")}</div>`:`<p class="sub">Zatím nic. Na kartě léku uložíte lék ikonou záložky.</p>`}`;return;}
- const t=TABDEF.find(x=>x[0]===S.tab);
- $("#otherBody").innerHTML=`<div class="top"><b class="grow" style="font-size:21px">${t[2]}</b></div><p class="sub">${S.tab==="komb"?"Kontrolu kombinace zatím najdete v Asistentovi: napište například „warfarin a ibuprofen“.":"Tuto část připravujeme."}</p>${S.tab==="komb"?`<button class="chip" data-tab="asist" data-ev="combo_open_assistant" style="align-self:flex-start">Otevřít Asistenta</button>`:""}`;
+  $("#otherBody").innerHTML=list.length?`<div class="list">${list.map(p=>resultRow(p,"saved_open",false)).join("")}</div>`:`<p class="sub" style="margin:0">Zatím nic. Na kartě léku uložíte lék ikonou záložky.</p>`;return;}
+ const icon=S.tab==="komb"?"layers":"clip";
+ $("#otherBody").innerHTML=`<div class="card" style="gap:8px">${ic(icon,"width:28px;height:28px")}<div class="prose" style="color:var(--mute)">Tuto část připravujeme. V prototypu je hotová záložka Léky.</div></div>`;
 }
 
 /* ---------- events ---------- */
@@ -416,7 +462,12 @@ document.addEventListener("click",e=>{
  if(b.id==="shShare"){shareSummary();return;}
  if(b.id==="qx"){$("#q").value="";doSearch();$("#q").focus({preventScroll:true});return;}
  if(b.id==="asend"){ask($("#ain").value);return;}
- if(b.id==="newChat"){CHAT=[];store.set("cx_chat",CHAT);renderChat();return;}
+ if(b.id==="newChat"){archiveChat();CHAT=[];store.set("cx_chat",CHAT);renderChat();return;}
+ if(b.id==="chatHistory"){openHistory();return;}
+ if(b.dataset.chat){const c=CHATS[+b.dataset.chat];if(c){archiveChat();CHATS=CHATS.filter(x=>x!==c);store.set("cx_chats",CHATS);CHAT=c.msgs;store.set("cx_chat",CHAT);closeSheet();renderChat();}return;}
+ if(b.dataset.sugg){$("#q").value=b.dataset.sugg;$("#q").blur();doSearch();$("#sugg").hidden=true;track("search_suggestion_accept",{q:b.dataset.sugg});return;}
+ if(b.dataset.spec){toggleSpec(b.dataset.spec);const l=$("#specList");if(l)l.innerHTML=specChips($("#specQ")?$("#specQ").value:"");const go=$("#specGo");if(go)go.disabled=!SPEC.length;return;}
+ if(b.id==="specGo"){track("specialty_done",{ids:SPEC.join(",")});$("#onboard").remove();renderHome();return;}
  if(b.id==="btnSave"){const id=S.prod.id;S.saved.has(id)?S.saved.delete(id):S.saved.add(id);store.set("cx_saved",[...S.saved]);const on=S.saved.has(id);b.innerHTML=ic("bookmark",on?"fill:currentColor":"");toast(on?"Uloženo":"Odebráno z uložených");track("card_bookmark_toggle",{drug:id,saved:on});return;}
 });
 const on=(sel,ev,fn)=>{const el=$(sel);if(el)el.addEventListener(ev,fn);};
@@ -430,14 +481,14 @@ on("#bd","click",closeSheet);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();});
 on("#q","input",doSearch);
 on("#q","keydown",e=>{
- if((e.key==="Tab"||e.key==="ArrowRight")&&$("#qrest").textContent&&$("#q").selectionStart===$("#q").value.length){e.preventDefault();acceptGhost();return;}
+ if((e.key==="Tab"||e.key==="ArrowRight")&&$("#qrest")&&$("#qrest").textContent&&$("#q").selectionStart===$("#q").value.length){e.preventDefault();acceptGhost();return;}
  if(e.key==="Enter")$("#q").blur();
 });
 on("#q","focus",paintGhost);on("#q","blur",()=>setTimeout(paintGhost,0));
 on("#q","select",paintGhost);on("#q","scroll",paintGhost);
 on("#qrest","pointerdown",e=>{e.preventDefault();acceptGhost();});
 /* One tap on the field while a grey suggestion is shown accepts it */
-on("#q","pointerdown",e=>{if($("#qrest").textContent&&document.activeElement===$("#q")){e.preventDefault();acceptGhost();}});
+on("#q","focus",paintSugg);on("#q","blur",()=>setTimeout(paintSugg,150));
 on("#tq","input",renderDocs);
 on("#ain","input",()=>{const t=$("#ain");$("#asend").disabled=!t.value.trim();t.style.height="auto";t.style.height=Math.min(140,t.scrollHeight)+"px";});
 on("#ain","keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();ask($("#ain").value);}});
@@ -459,6 +510,12 @@ function sessionGet(k){try{return JSON.parse(sessionStorage.getItem(k)||"null");
 function sessionSet(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 async function boot(){
  const id=QS.get("id");
+ /* first visit: "Kdo jste?" specialty picker, same as the iOS app */
+ if(PAGE==="home"&&!SPEC.length){
+  document.body.insertAdjacentHTML("beforeend",`<div class="onboard" id="onboard" role="dialog" aria-modal="true" aria-labelledby="obT"><div class="obScroll"><div class="pad stack" style="gap:18px;padding-block:calc(16px + env(safe-area-inset-top,0px)) 24px"><span class="obIcon">${ic("pill")}</span><h1 id="obT">Kdo jste?</h1><p class="sub" style="margin:0;font-size:17px;color:var(--mid)">Podle oboru seřadíme léky a budeme stahovat jen aktualizace, které potřebujete.</p><label class="nsearch big"><span>${ic("search")}</span><input id="specQ" type="search" placeholder="Hledat obor" aria-label="Hledat obor"></label><div class="schips" id="specList">${specChips("")}</div></div></div><div class="obFoot pad"><button class="primary" id="specGo" data-ev="specialty_done" disabled>Pokračovat</button><p class="hint" style="margin:10px 0 0">Obor můžete kdykoli změnit v Nastavení.</p></div></div>`);
+  on("#specQ","input",()=>{$("#specList").innerHTML=specChips($("#specQ").value);});
+  track("screen_view",{screen:"specialty_picker"});
+ }
  if(PAGE==="home"){
   try{const q=sessionStorage.getItem("cx_q");if(q)$("#q").value=q;}catch(e){}
   renderHome();
