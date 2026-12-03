@@ -386,9 +386,9 @@ const TABDEF=[["leky","pill","Léky"],["diag","clip","Diagnózy"],["komb","layer
 function renderTabbars(){document.querySelectorAll("[data-tabbar]").forEach(n=>{n.innerHTML=TABDEF.map(([id,i,l])=>`<button class="tab${S.tab===id?" on":""}" data-tab="${id}" data-ev="tabbar_tap">${ic(i)}${l}</button>`).join("");});}
 function renderOther(){
  if(S.tab==="ulo"){const list=[...S.saved].map(product).filter(Boolean);
-  $("#otherBody").innerHTML=`<h1>Uložené</h1>${list.length?`<div class="list">${list.map(p=>resultRow(p,"saved_open",false)).join("")}</div>`:`<p class="sub">Zatím nic. Na kartě léku uložíte lék ikonou záložky.</p>`}`;return;}
+  $("#otherBody").innerHTML=`<div class="top"><b class="grow" style="font-size:21px">Uložené</b></div>${list.length?`<div class="list">${list.map(p=>resultRow(p,"saved_open",false)).join("")}</div>`:`<p class="sub">Zatím nic. Na kartě léku uložíte lék ikonou záložky.</p>`}`;return;}
  const t=TABDEF.find(x=>x[0]===S.tab);
- $("#otherBody").innerHTML=`<h1>${t[2]}</h1><p class="sub">${S.tab==="komb"?"Kontrolu kombinace zatím najdete v Asistentovi: napište například „warfarin a ibuprofen“.":"Tuto část připravujeme."}</p>${S.tab==="komb"?`<button class="chip" data-tab="asist" data-ev="combo_open_assistant" style="align-self:flex-start">Otevřít Asistenta</button>`:""}`;
+ $("#otherBody").innerHTML=`<div class="top"><b class="grow" style="font-size:21px">${t[2]}</b></div><p class="sub">${S.tab==="komb"?"Kontrolu kombinace zatím najdete v Asistentovi: napište například „warfarin a ibuprofen“.":"Tuto část připravujeme."}</p>${S.tab==="komb"?`<button class="chip" data-tab="asist" data-ev="combo_open_assistant" style="align-self:flex-start">Otevřít Asistenta</button>`:""}`;
 }
 
 /* ---------- events ---------- */
