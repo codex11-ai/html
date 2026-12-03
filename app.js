@@ -264,10 +264,12 @@ function summaryText(d){
 }
 function openSheet(){
  const d=S.drug;$("#adv").innerHTML=advice(d).map(a=>`<div class="adv"><span class="ibox">${ic(IC[a.icon]?a.icon:"alert")}</span><span>${esc(a.text)}</span></div>`).join("");
- const bd=$("#bd"),sh=$("#sheet");bd.hidden=false;sh.hidden=false;requestAnimationFrame(()=>{bd.classList.add("show");sh.classList.add("show");});
+ frameDim(true);const bd=$("#bd"),sh=$("#sheet");bd.hidden=false;sh.hidden=false;requestAnimationFrame(()=>{bd.classList.add("show");sh.classList.add("show");});
  track("patient_sheet_open",{drug:d.sukl});
 }
-function closeSheet(){const bd=$("#bd"),sh=$("#sheet");bd.classList.remove("show");sh.classList.remove("show");setTimeout(()=>{bd.hidden=true;sh.hidden=true;},280);}
+/* desktop phone frame: dim its status bar together with the sheet backdrop */
+function frameDim(on){try{if(window.top!==window)window.parent.postMessage({cx:"dim",on},"*");}catch(e){}}
+function closeSheet(){frameDim(false);const bd=$("#bd"),sh=$("#sheet");bd.classList.remove("show");sh.classList.remove("show");setTimeout(()=>{bd.hidden=true;sh.hidden=true;},280);}
 async function shareSummary(){
  const t=summaryText(S.drug);
  try{if(navigator.share){await navigator.share({title:S.drug.fullName,text:t});track("patient_share_done",{drug:S.drug.sukl,via:"share"});return;}}catch(e){if(e&&e.name==="AbortError")return;}
