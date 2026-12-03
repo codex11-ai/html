@@ -6,23 +6,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Codex11 Kardio</title>
 <script>try{if(window.top!==window)document.documentElement.classList.add("framed");}catch(e){document.documentElement.classList.add("framed");}</script>
-<link rel="stylesheet" href="app.css?v=20">
+<link rel="stylesheet" href="app.css?v=22">
 </head>
 <body data-page="home" data-tab="leky">
 <div class="app">
 <section class="view" id="v-home">
-  <header class="navbar">
-    <div class="nb"><div class="l"></div><div class="c"><div class="ttl">Najděte lék</div></div><div class="r"><button class="gbtn" data-go="settings" data-ev="home_settings_tap" aria-label="Nastavení" data-i="settings"></button></div></div>
-    <label class="nsearch"><span data-i="search"></span><input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Název, látka nebo ATC kód" aria-label="Hledat lék" enterkeyhint="search"><button id="qx" type="button" data-ev="search_clear" aria-label="Smazat" hidden><span data-i="xcircle"></span></button></label>
-  </header>
-  <div class="pad stack" style="padding-block:4px 28px;flex:1">
-    <div class="list sugg" id="sugg" hidden></div>
-    <p class="sub" id="homeSub" style="margin:0">Hned uvidíte, kdy lék nepodávat, s čím ho nekombinovat a co říct pacientovi.</p>
+  <div class="pad stack" style="padding-block:env(safe-area-inset-top,0px) 28px;flex:1">
+    <div class="top">
+      <b style="font-size:21px" class="grow">Codex11</b>
+      <button class="ibtn" data-go="settings" data-ev="home_settings_tap" aria-label="Nastavení" data-i="settings"></button>
+    </div>
+    <div>
+      <h1>Najděte lék</h1>
+      <p class="sub">Kdy nepodávat, s čím nekombinovat, dávkování a co říct pacientovi.</p>
+    </div>
+    <label class="search"><span data-i="search" style="color:var(--soft)"></span><span class="qwrap"><span class="ghost" id="qghost" aria-hidden="true"><span class="typed" id="qtyped"></span><span class="rest" id="qrest" data-ev="search_suggestion_accept"></span></span><input id="q" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Název, látka nebo ATC kód" aria-label="Hledat lék" enterkeyhint="search"></span><button id="qx" type="button" data-ev="search_clear" aria-label="Smazat" hidden><span data-i="x" style="color:var(--soft)"></span></button></label>
     <div class="hint" id="qinfo" hidden></div>
     <div class="list" id="results" hidden></div>
     <div id="homeIdle" class="stack">
-      <div id="recentWrap" class="stack" style="gap:10px"><div class="label"><span data-i="history"></span>Naposledy otevřené</div><div class="list" id="recent"></div></div>
-      <div class="stack" style="gap:10px"><div class="label">Zkuste například</div><div class="chips" id="examples"></div></div>
+    <div id="recentWrap" class="stack" style="gap:10px"><div class="label"><span data-i="history"></span>Naposledy otevřené</div><div class="list" id="recent"></div></div>
+    <div class="stack" style="gap:10px"><div class="label">Zkuste</div><div class="chips" id="examples"></div></div>
+    <p class="hint" id="dbinfo" style="margin:0"></p>
     </div>
   </div>
 </section>
@@ -36,6 +40,6 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <nav class="tabbar" aria-label="Hlavní menu"><a class="tab on" href="home.html" data-ev="tabbar_tap" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span>Léky</span></a><a class="tab" href="diagnozy.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Diagnózy</span></a><a class="tab" href="kombinace.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg><span>Kombinace</span></a><a class="tab" href="saved.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>Uložené</span></a><a class="tab" href="assistant.html" data-ev="tabbar_tap"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 14.06A2 2 0 0 0 8.5 12.6L2.37 11a.5.5 0 0 1 0-.96L8.5 8.46A2 2 0 0 0 9.94 7l1.58-6.13a.5.5 0 0 1 .96 0L14.06 7A2 2 0 0 0 15.5 8.46l6.13 1.58a.5.5 0 0 1 0 .96L15.5 12.6a2 2 0 0 0-1.44 1.45l-1.58 6.13a.5.5 0 0 1-.96 0z"/></svg><span>Asistent</span></a></nav>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
